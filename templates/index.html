@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quadratic Function Intersections</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow">Explore the math</p>
+      <h1>Where do the functions meet?</h1>
+      <p>Enter two polynomial functions and compare their graphs and intersection points.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="functions-heading">
+      <h2 id="functions-heading">Your functions</h2>
+      <form method="post">
+        <label for="first">First function, f₁(x)</label>
+        <input id="first" name="first" value="{{ first_expression }}" required>
+
+        <label for="second">Second function, f₂(x)</label>
+        <input id="second" name="second" value="{{ second_expression }}" required>
+
+        <p class="hint">Use x, numbers, +, -, *, / by a constant, parentheses, and powers 0–2. Write multiplication explicitly, such as 3*x. Use ^ or ** for powers.</p>
+        <button type="submit">Find intersections</button>
+      </form>
+    </section>
+
+    {% if error %}
+      <section class="message error" role="alert">
+        <h2>Check the expressions</h2>
+        <p>{{ error }}</p>
+      </section>
+    {% endif %}
+
+    {% if result %}
+      <section class="results" aria-labelledby="results-heading">
+        <div class="panel">
+          <h2 id="results-heading">Calculation</h2>
+          <p>Set the functions equal and subtract to get <strong>Ax² + Bx + C = 0</strong>.</p>
+          <dl class="values">
+            <div><dt>A</dt><dd>{{ "%.6g"|format(result.A) }}</dd></div>
+            <div><dt>B</dt><dd>{{ "%.6g"|format(result.B) }}</dd></div>
+            <div><dt>C</dt><dd>{{ "%.6g"|format(result.C) }}</dd></div>
+            <div>
+              <dt>D</dt>
+              <dd>
+                {% if result.D is none %}
+                  Not applicable (linear or constant equation)
+                {% else %}
+                  {{ "%.6g"|format(result.D) }}
+                {% endif %}
+              </dd>
+            </div>
+          </dl>
+          {% if result.D is not none %}
+            <p class="formula">D = B² - 4AC</p>
+          {% endif %}
+
+          <div class="answer">
+            {% if result.status == "coincident" %}
+              <h3>The functions coincide</h3>
+              <p>They have infinitely many intersection points.</p>
+            {% elif result.status == "none" %}
+              <h3>No real intersection points</h3>
+              <p>The graphs do not meet at any real coordinates.</p>
+            {% else %}
+              <h3>
+                {% if result.status == "one" %}One intersection point{% else %}Two intersection points{% endif %}
+              </h3>
+              <ul>
+                {% for x, y in result.points %}
+                  <li>({{ "%.6g"|format(x) }}, {{ "%.6g"|format(y) }})</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="panel chart">
+          <h2>Graph</h2>
+          <img src="{{ plot_url }}" alt="Plot of the two functions and their real intersection points">
+        </div>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>
